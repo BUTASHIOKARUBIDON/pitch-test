@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>絶対音感検査（視力検査風）</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --sub: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --selected: #3b82f6;
+      --correct: #10b981;
+      --wrong: #ef4444;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      touch-action: manipulation;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--sub);
+      margin: 0 0 24px;
+      line-height: 1.6;
+    }
+
+    /* 視力検査風ヘッダー */
+    .vision-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .vision-score {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .vision-label {
+      font-size: 0.85rem;
+      color: var(--sub);
+      font-weight: 600;
+    }
+
+    /* 5問中3問正解インジケーター */
+    .trial-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .trial-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--sub);
+      background: #fff;
+    }
+
+    .trial-dot.current {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .trial-dot.ok {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #fff;
+    }
+
+    .trial-dot.ng {
+      background: var(--wrong);
+      border-color: var(--wrong);
+      color: #fff;
+    }
+
+    .trial-status {
+      font-size: 0.8rem;
+      color: var(--sub);
+      margin-bottom: 14px;
+    }
+
+    .stage-info {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .note-counter {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    /* ボタン共通 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.05s, background 0.15s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-success {
+      background: var(--correct);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--text); }
+
+    .btn-x {
+      background: #0f1419;
+      color: #fff;
+      text-decoration: none;
+      margin-bottom: 10px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    /* ピアノ鍵盤UI */
+    .keyboard {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 170px;
+      margin: 0 auto 18px;
+      user-select: none;
+    }
+
+    .key-white {
+      flex: 1;
+      background: #ffffff;
+      border: 1.5px solid #9ca3af;
+      border-radius: 0 0 8px 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #4b5563;
+      cursor: pointer;
+      z-index: 1;
+      transition: background 0.1s;
+    }
+
+    .key-white + .key-white { border-left: none; }
+
+    .key-black {
+      position: absolute;
+      top: 0;
+      width: 9.5%;
+      height: 102px;
+      background: #1f2937;
+      border: 1.5px solid #111827;
+      border-radius: 0 0 6px 6px;
+      color: #e5e7eb;
+      font-size: 0.65rem;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+      transform: translateX(-50%);
+      cursor: pointer;
+      z-index: 2;
+      transition: background 0.1s;
+    }
+
+    /* 鍵盤の状態色 */
+    .key-white.selected { background: #bfdbfe; border-color: var(--selected); color: #1e3a8a; }
+    .key-black.selected { background: var(--selected); border-color: #1d4ed8; color: #fff; }
+
+    .key-white.correct, .key-black.correct { background: var(--correct) !important; color: #fff !important; border-color: #059669 !important; }
+    .key-white.wrong, .key-black.wrong { background: var(--wrong) !important; color: #fff !important; border-color: #dc2626 !important; }
+
+    .feedback {
+      min-height: 28px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .feedback.ok { color: var(--correct); }
+    .feedback.ng { color: var(--wrong); }
+
+    /* 結果画面 */
+    .result-box {
+      border: 2px solid var(--text);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0 22px;
+    }
+    .result-rank {
+      font-size: 3.2rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+    .result-comment {
+      font-size: 0.95rem;
+      color: var(--sub);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- スタート画面 -->
+    <section id="screen-start">
+      <h1>🎹 絶対音感検査</h1>
+      <p class="subtitle">
+        視力検査のように、単音から始まって和音が増えていきます。<br>
+        各レベル<strong>5問中3問正解</strong>で合格（2回までミスOK）。<br>
+        3回ミスした時点で検査終了です。
+      </p>
+      <button id="btn-start" class="btn btn-primary">検査を始める（音が出ます）</button>
+    </section>
+
+    <!-- プレイ画面 -->
+    <section id="screen-game" class="hidden">
+      <div class="vision-header">
+        <span class="vision-label">現在の測定レベル</span>
+        <span id="level-value" class="vision-score">0.1</span>
+      </div>
+
+      <!-- 5問インジケーター -->
+      <div id="trial-bar" class="trial-bar"></div>
+      <div id="trial-status" class="trial-status">合格まであと3問 ／ ミス許容あと2回</div>
+
+      <div id="stage-desc" class="stage-info">単音（白鍵のみ）</div>
+      <div id="note-counter" class="note-counter">1音選んでください（選択中: 0 / 1）</div>
+
+      <div class="controls">
+        <button id="btn-replay" class="btn btn-outline">🔊 もう一度聴く</button>
+      </div>
+
+      <div id="keyboard" class="keyboard"></div>
+
+      <div id="feedback" class="feedback"></div>
+
+      <button id="btn-submit" class="btn btn-primary" disabled>回答する</button>
+      <button id="btn-next-question" class="btn btn-primary hidden">次の問題へ</button>
+      <button id="btn-next-stage" class="btn btn-success hidden">合格！次のレベルへ</button>
+      <button id="btn-to-result" class="btn btn-outline hidden">検査結果を見る</button>
+    </section>
+
+    <!-- 結果画面 -->
+    <section id="screen-result" class="hidden">
+      <h1>検査結果</h1>
+      <div class="result-box">
+        <div class="vision-label">あなたの絶対音感視力</div>
+        <div id="final-vision" class="result-rank">0.0</div>
+        <div id="final-title" style="font-weight: 700; font-size: 1.05rem;"></div>
+        <div id="final-comment" class="result-comment"></div>
+      </div>
+
+      <a id="btn-share" class="btn btn-x" target="_blank" rel="noopener noreferrer">X（Twitter）で結果をシェア</a>
+      <button id="btn-retry" class="btn btn-outline">もう一度検査する</button>
+    </section>
+  </div>
+
+  <script>
+    // --- 1. ルール定数（視力検査方式：5問中3問正解で合格＝2回までミスOK） ---
+    const MAX_TRIALS = 5;       // 1レベルの最大問題数
+    const PASS_CORRECT = 3;     // 合格に必要な正解数
+    const MAX_MISTAKES = 2;     // 許容されるミス回数（これを超えると不合格）
+
+    // --- 2. 音階データ（C4〜B4 の1オクターブ） ---
+    const NOTES = [
+      { idx: 0,  midi: 60, name: "ド",   isBlack: false },
+      { idx: 1,  midi: 61, name: "ド#",  isBlack: true,  pos: 1 },
+      { idx: 2,  midi: 62, name: "レ",   isBlack: false },
+      { idx: 3,  midi: 63, name: "レ#",  isBlack: true,  pos: 2 },
+      { idx: 4,  midi: 64, name: "ミ",   isBlack: false },
+      { idx: 5,  midi: 65, name: "ファ", isBlack: false },
+      { idx: 6,  midi: 66, name: "ファ#",isBlack: true,  pos: 4 },
+      { idx: 7,  midi: 67, name: "ソ",   isBlack: false },
+      { idx: 8,  midi: 68, name: "ソ#",  isBlack: true,  pos: 5 },
+      { idx: 9,  midi: 69, name: "ラ",   isBlack: false },
+      { idx: 10, midi: 70, name: "ラ#",  isBlack: true,  pos: 6 },
+      { idx: 11, midi: 71, name: "シ",   isBlack: false },
+    ];
+    const WHITE_INDICES = NOTES.filter(n => !n.isBlack).map(n => n.idx);
+    const ALL_INDICES = NOTES.map(n => n.idx);
+
+    // --- 3. 視力検査ステージ設定 ---
+    const STAGES = [
+      { vision: "0.1", count: 1, mode: "white",  desc: "単音（白鍵のみ）" },
+      { vision: "0.3", count: 1, mode: "all",    desc: "単音（黒鍵あり）" },
+      { vision: "0.5", count: 2, mode: "white",  desc: "2和音（白鍵のみ）" },
+      { vision: "0.7", count: 2, mode: "all",    desc: "2和音（黒鍵あり）" },
+      { vision: "1.0", count: 3, mode: "triad",  desc: "3和音（基本コード）" },
+      { vision: "1.5", count: 4, mode: "seventh",desc: "4和音（セブンス系）" },
+      { vision: "2.0", count: 5, mode: "all",    desc: "ランダム5和音（不協和音あり）" },
+    ];
+
+    // --- 4. Web Audio API（簡易ピアノ風サウンド生成） ---
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function playChord(noteIndices) {
+      initAudio();
+      const now = audioCtx.currentTime;
+      const duration = 1.8;
+      const perNoteGain = 0.35 / Math.sqrt(noteIndices.length);
+
+      noteIndices.forEach(idx => {
+        const freq = midiToFreq(NOTES[idx].midi);
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        osc1.type = "triangle";
+        osc2.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2200, now);
+        filter.frequency.exponentialRampToValueAtTime(600, now + duration);
+
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0.001, now);
+        gainNode.gain.linearRampToValueAtTime(perNoteGain, now + 0.015);
+        gainNode.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+        const overtoneGain = audioCtx.createGain();
+        overtoneGain.gain.setValueAtTime(0.18, now);
+
+        osc1.connect(filter);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration + 0.05);
+        osc2.stop(now + duration + 0.05);
+      });
+    }
+
+    // --- 5. 出題和音の生成（直前と全く同じ問題を避ける） ---
+    function pickRandom(pool, count) {
+      const copy = [...pool];
+      const result = [];
+      while (result.length < count) {
+        const r = Math.floor(Math.random() * copy.length);
+        result.push(copy.splice(r, 1)[0]);
+      }
+      return result.sort((a, b) => a - b);
+    }
+
+    function generateChord(stage, prevChord = []) {
+      const prevKey = prevChord.join(",");
+      for (let attempt = 0; attempt < 10; attempt++) {
+        let chord;
+        if (stage.mode === "white") {
+          chord = pickRandom(WHITE_INDICES, stage.count);
+        } else if (stage.mode === "triad") {
+          const root = Math.floor(Math.random() * 12);
+          const shapes = [[0, 4, 7], [0, 3, 7]];
+          const shape = shapes[Math.floor(Math.random() * shapes.length)];
+          chord = shape.map(i => (root + i) % 12).sort((a, b) => a - b);
+        } else if (stage.mode === "seventh") {
+          const root = Math.floor(Math.random() * 12);
+          const shapes = [[0, 4, 7, 11], [0, 3, 7, 10], [0, 4, 7, 10]];
+          const shape = shapes[Math.floor(Math.random() * shapes.length)];
+          chord = shape.map(i => (root + i) % 12).sort((a, b) => a - b);
+        } else {
+          chord = pickRandom(ALL_INDICES, stage.count);
+        }
+        if (chord.join(",") !== prevKey) return chord;
+      }
+      return pickRandom(ALL_INDICES, stage.count);
+    }
+
+    // --- 6. ゲーム状態とDOM操作 ---
+    let currentStageIdx = 0;
+    let clearedVision = "0.0";
+    let stageResults = []; // 'ok' | 'ng'
+    let currentChord = [];
+    let selectedNotes = new Set();
+    let isAnswered = false;
+
+    const elStart = document.getElementById("screen-start");
+    const elGame = document.getElementById("screen-game");
+    const elResult = document.getElementById("screen-result");
+    const elKeyboard = document.getElementById("keyboard");
+    const elLevelValue = document.getElementById("level-value");
+    const elTrialBar = document.getElementById("trial-bar");
+    const elTrialStatus = document.getElementById("trial-status");
+    const elStageDesc = document.getElementById("stage-desc");
+    const elNoteCounter = document.getElementById("note-counter");
+    const elFeedback = document.getElementById("feedback");
+
+    const btnSubmit = document.getElementById("btn-submit");
+    const btnNextQuestion = document.getElementById("btn-next-question");
+    const btnNextStage = document.getElementById("btn-next-stage");
+    const btnToResult = document.getElementById("btn-to-result");
+
+    function buildKeyboard() {
+      elKeyboard.innerHTML = "";
+      NOTES.forEach(note => {
+        const key = document.createElement("button");
+        key.type = "button";
+        key.dataset.idx = note.idx;
+        key.textContent = note.name;
+        if (note.isBlack) {
+          key.className = "key-black";
+          key.style.left = `calc(100% / 7 * ${note.pos})`;
+        } else {
+          key.className = "key-white";
+        }
+        key.addEventListener("click", () => toggleNote(note.idx));
+        elKeyboard.appendChild(key);
+      });
+    }
+
+    function renderTrialBar() {
+      elTrialBar.innerHTML = "";
+      const okCount = stageResults.filter(r => r === "ok").length;
+      const ngCount = stageResults.filter(r => r === "ng").length;
+
+      for (let i = 0; i < MAX_TRIALS; i++) {
+        const dot = document.createElement("span");
+        dot.className = "trial-dot";
+        if (stageResults[i] === "ok") {
+          dot.classList.add("ok");
+          dot.textContent = "○";
+        } else if (stageResults[i] === "ng") {
+          dot.classList.add("ng");
+          dot.textContent = "×";
+        } else {
+          if (i === stageResults.length && !isAnswered) {
+            dot.classList.add("current");
+          }
+          dot.textContent = i + 1;
+        }
+        elTrialBar.appendChild(dot);
+      }
+
+      const needCorrect = Math.max(0, PASS_CORRECT - okCount);
+      const remainMistakes = Math.max(0, MAX_MISTAKES - ngCount);
+
+      if (okCount >= PASS_CORRECT) {
+        elTrialStatus.textContent = `レベル ${STAGES[currentStageIdx].vision} 合格！`;
+      } else if (ngCount > MAX_MISTAKES) {
+        elTrialStatus.textContent = `ミスが${MAX_MISTAKES + 1}回に達しました（検査終了）`;
+      } else {
+        elTrialStatus.textContent = `合格まであと${needCorrect}問 ／ ミス許容あと${remainMistakes}回`;
+      }
+    }
+
+    function toggleNote(idx) {
+      if (isAnswered) return;
+      const limit = STAGES[currentStageIdx].count;
+      if (selectedNotes.has(idx)) {
+        selectedNotes.delete(idx);
+      } else {
+        if (selectedNotes.size >= limit) return;
+        selectedNotes.add(idx);
+      }
+      updateKeyboardUI();
+    }
+
+    function updateKeyboardUI() {
+      const limit = STAGES[currentStageIdx].count;
+      elKeyboard.querySelectorAll("button").forEach(btn => {
+        const idx = Number(btn.dataset.idx);
+        btn.classList.toggle("selected", selectedNotes.has(idx));
+      });
+      elNoteCounter.textContent = `${limit}音選んでください（選択中: ${selectedNotes.size} / ${limit}）`;
+      btnSubmit.disabled = selectedNotes.size !== limit;
+    }
+
+    function startStage() {
+      stageResults = [];
+      currentChord = [];
+      elLevelValue.textContent = STAGES[currentStageIdx].vision;
+      elStageDesc.textContent = STAGES[currentStageIdx].desc;
+      startQuestion();
+    }
+
+    function startQuestion() {
+      const stage = STAGES[currentStageIdx];
+      isAnswered = false;
+      selectedNotes.clear();
+      currentChord = generateChord(stage, currentChord);
+
+      elFeedback.textContent = "";
+      elFeedback.className = "feedback";
+
+      btnSubmit.classList.remove("hidden");
+      btnNextQuestion.classList.add("hidden");
+      btnNextStage.classList.add("hidden");
+      btnToResult.classList.add("hidden");
+
+      elKeyboard.querySelectorAll("button").forEach(btn => {
+        btn.classList.remove("selected", "correct", "wrong");
+      });
+
+      renderTrialBar();
+      updateKeyboardUI();
+
+      setTimeout(() => playChord(currentChord), 250);
+    }
+
+    function checkAnswer() {
+      isAnswered = true;
+      const stage = STAGES[currentStageIdx];
+      const userArr = [...selectedNotes].sort((a, b) => a - b);
+      const isCorrect =
+        userArr.length === currentChord.length &&
+        userArr.every((val, i) => val === currentChord[i]);
+
+      elKeyboard.querySelectorAll("button").forEach(btn => {
+        const idx = Number(btn.dataset.idx);
+        if (currentChord.includes(idx)) {
+          btn.classList.add("correct");
+        } else if (selectedNotes.has(idx)) {
+          btn.classList.add("wrong");
+        }
+      });
+
+      stageResults.push(isCorrect ? "ok" : "ng");
+      renderTrialBar();
+
+      const okCount = stageResults.filter(r => r === "ok").length;
+      const ngCount = stageResults.filter(r => r === "ng").length;
+      const answerText = currentChord.map(i => NOTES[i].name).join("・");
+
+      btnSubmit.classList.add("hidden");
+
+      if (isCorrect) {
+        elFeedback.textContent = `⭕ 正解！（${answerText}）`;
+        elFeedback.className = "feedback ok";
+      } else {
+        elFeedback.textContent = `❌ 不正解… 正解は【${answerText}】`;
+        elFeedback.className = "feedback ng";
+      }
+
+      // ステージ合否判定
+      if (okCount >= PASS_CORRECT) {
+        clearedVision = stage.vision;
+        if (currentStageIdx < STAGES.length - 1) {
+          btnNextStage.classList.remove("hidden");
+        } else {
+          btnToResult.classList.remove("hidden");
+        }
+      } else if (ngCount > MAX_MISTAKES) {
+        btnToResult.classList.remove("hidden");
+      } else {
+        btnNextQuestion.classList.remove("hidden");
+      }
+    }
+
+    function showResult() {
+      elGame.classList.add("hidden");
+      elResult.classList.remove("hidden");
+
+      document.getElementById("final-vision").textContent = clearedVision;
+
+      const comments = {
+        "0.0": ["測定不能", "まずは単音（白鍵）からリベンジしてみましょう！"],
+        "0.1": ["入門レベル", "白鍵の単音は安定して聞き分けられました。"],
+        "0.3": ["基礎クリア", "黒鍵を含む単音まで正確に判定できました！"],
+        "0.5": ["和音ビギナー", "2つの音が重なっても聞き分けられる耳です。"],
+        "0.7": ["なかなかの音感", "黒鍵入りの2和音までクリア！音楽経験者レベルです。"],
+        "1.0": ["絶対音感スタンダード", "3和音を安定して聞き分け！かなり鋭い耳の持ち主です。"],
+        "1.5": ["プロ級の耳", "4和音の複雑な響きまで分解できる驚異の絶対音感！"],
+        "2.0": ["人間卒業レベル", "不協和音5音まで全レベル合格！完全制覇です。"],
+      };
+      const [title, comment] = comments[clearedVision] || comments["0.0"];
+      document.getElementById("final-title").textContent = title;
+      document.getElementById("final-comment").textContent = comment;
+
+      const shareText = `私の絶対音感視力は【${clearedVision}】（${title}）でした！🎹\n和音が増えていく絶対音感検査（5問中3問正解で合格） #絶対音感検査`;
+      const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+      document.getElementById("btn-share").href = shareUrl;
+    }
+
+    // --- 7. イベント登録 ---
+    document.getElementById("btn-start").addEventListener("click", () => {
+      initAudio();
+      buildKeyboard();
+      currentStageIdx = 0;
+      clearedVision = "0.0";
+      elStart.classList.add("hidden");
+      elGame.classList.remove("hidden");
+      startStage();
+    });
+
+    document.getElementById("btn-replay").addEventListener("click", () => {
+      playChord(currentChord);
+    });
+
+    btnSubmit.addEventListener("click", checkAnswer);
+    btnNextQuestion.addEventListener("click", startQuestion);
+
+    btnNextStage.addEventListener("click", () => {
+      currentStageIdx++;
+      startStage();
+    });
+
+    btnToResult.addEventListener("click", showResult);
+
+    document.getElementById("btn-retry").addEventListener("click", () => {
+      currentStageIdx = 0;
+      clearedVision = "0.0";
+      elResult.classList.add("hidden");
+      elGame.classList.remove("hidden");
+      startStage();
+    });
+  </script>
+</body>
+</html>
