@@ -667,8 +667,9 @@
       document.getElementById("final-title").textContent = title;
       document.getElementById("final-comment").textContent = comment;
 
+      const siteUrl = "https://butashiokarubidon.github.io/pitch-test/";
       const shareText = `私の絶対音感視力は【${clearedVision}】（${title}）でした！🎹\n和音が増えていく絶対音感検査（5問中3問正解で合格） #絶対音感検査`;
-      const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+      const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(siteUrl)}`;
       document.getElementById("btn-share").href = shareUrl;
     }
 
