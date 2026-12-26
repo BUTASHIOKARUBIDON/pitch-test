@@ -281,19 +281,248 @@
       color: var(--sub);
       margin-top: 8px;
     }
+    /* スタート画面のビジュアル説明用スタイル */
+    .start-header {
+      margin-bottom: 16px;
+    }
+    .start-subtitle {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #2563eb;
+      margin: 4px 0 6px;
+    }
+    .start-tagline {
+      font-size: 0.82rem;
+      color: #4b5563;
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .explain-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 16px 0 20px;
+      text-align: left;
+    }
+    @media (min-width: 480px) {
+      .explain-container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .explain-card {
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .card-header {
+      background: #1e3a8a;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      text-align: center;
+    }
+    .card-header.cyan {
+      background: #0284c7;
+    }
+
+    .card-body {
+      padding: 10px 12px;
+      font-size: 0.78rem;
+    }
+
+    /* レベル表 */
+    .table-title {
+      text-align: center;
+      background: #f3f4f6;
+      font-weight: 700;
+      padding: 3px;
+      margin-bottom: 6px;
+      border-radius: 4px;
+    }
+    .level-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px dashed #e5e7eb;
+      padding: 6px 0;
+    }
+    .level-row:last-of-type {
+      border-bottom: none;
+    }
+    .level-num {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+    .level-text strong {
+      color: #111827;
+      font-size: 0.8rem;
+    }
+    .level-text span {
+      color: #6b7280;
+      display: block;
+      font-size: 0.7rem;
+    }
+    .level-arrow {
+      text-align: center;
+      color: #2563eb;
+      font-weight: 700;
+      font-size: 0.72rem;
+      margin-top: 4px;
+    }
+
+    /* ルール */
+    .rule-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rule-row:last-child {
+      margin-bottom: 0;
+    }
+    .rule-num {
+      background: #2563eb;
+      color: #fff;
+      font-weight: 800;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+    .rule-num.cyan { background: #0284c7; }
+    .rule-num.green { background: #10b981; }
+    .rule-num.orange { background: #f59e0b; }
+
+    .rule-text strong {
+      font-size: 0.8rem;
+      color: #111827;
+    }
+    .rule-text p {
+      margin: 2px 0 0;
+      color: #6b7280;
+      font-size: 0.7rem;
+      line-height: 1.3;
+    }
+
+    /* スタートボタンエリア */
+    .start-action {
+      margin-top: 16px;
+    }
+    .btn-start-mega {
+      font-size: 1.15rem !important;
+      padding: 16px 24px !important;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .btn-start-mega:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af) !important;
+    }
+    .rule-summary-note {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #374151;
+      margin: 8px 0 4px;
+    }
+    .start-footnote {
+      font-size: 0.68rem;
+      color: #9ca3af;
+      margin: 4px 0 0;
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <!-- スタート画面 -->
     <section id="screen-start">
-      <h1>🎹 絶対音感検査</h1>
-      <p class="subtitle">
-        視力検査のように、単音から始まって和音が増えていきます。<br>
-        各レベル<strong>5問中3問正解</strong>で合格（2回までミスOK）。<br>
-        3回ミスした時点で検査終了です。
-      </p>
-      <button id="btn-start" class="btn btn-primary">検査を始める（音が出ます）</button>
+      <div class="start-header">
+        <h1>🎹 絶対音感検査</h1>
+        <div class="start-subtitle">音感力判定・和音聞き分けテスト</div>
+        <p class="start-tagline">視力検査のように、和音の音数がどんどん増えていく耳のテスト！</p>
+      </div>
+
+      <div class="explain-container">
+        <!-- 左カード: 音感力レベル -->
+        <div class="explain-card">
+          <div class="card-header">音感力レベル※（難易度）</div>
+          <div class="card-body">
+            <div class="table-title">音感力検査表</div>
+            <div class="level-row">
+              <span class="level-num">0.1</span>
+              <div class="level-text">
+                <strong>単音（1音だけ）</strong>
+                <span>基本の1音（だれでも聴き取れる！）</span>
+              </div>
+            </div>
+            <div class="level-row">
+              <span class="level-num">0.5</span>
+              <div class="level-text">
+                <strong>2和音（2音同時）</strong>
+                <span>2つの音が重なる</span>
+              </div>
+            </div>
+            <div class="level-row">
+              <span class="level-num">1.0</span>
+              <div class="level-text">
+                <strong>3和音（3音同時）</strong>
+                <span>基本コード（音楽経験者レベル）</span>
+              </div>
+            </div>
+            <div class="level-arrow">⬇ 音がどんどん増えて難しくなる！</div>
+          </div>
+        </div>
+
+        <!-- 右カード: かんたんルール説明 -->
+        <div class="explain-card">
+          <div class="card-header cyan">かんたんルール説明</div>
+          <div class="card-body">
+            <div class="rule-row">
+              <span class="rule-num">1</span>
+              <div class="rule-text">
+                <strong>音を聴く</strong>
+                <p>問題の和音が流れます（何度でも再生OK）</p>
+              </div>
+            </div>
+            <div class="rule-row">
+              <span class="rule-num cyan">2</span>
+              <div class="rule-text">
+                <strong>鍵盤で選ぶ</strong>
+                <p>聞こえた音をすべて鍵盤でタップ！</p>
+              </div>
+            </div>
+            <div class="rule-row">
+              <span class="rule-num green">3</span>
+              <div class="rule-text">
+                <strong>5問中3問正解で合格</strong>
+                <p>2回までミスOK！合格すると次のレベルへ！</p>
+              </div>
+            </div>
+            <div class="rule-row">
+              <span class="rule-num orange">4</span>
+              <div class="rule-text">
+                <strong>結果をシェア！</strong>
+                <p>あなたの『音感力』が数字で判明！</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-action">
+        <button id="btn-start" class="btn btn-primary btn-start-mega">▶ 検査を始める（音が出ます）</button>
+        <p class="rule-summary-note">各レベル5問中3問正解で合格（2回までミスOK） ・ 3回ミスで検査終了</p>
+        <p class="start-footnote">※「音感力」は制作者が勝手に作った言葉です | 完全無料・全7レベル</p>
+      </div>
     </section>
 
     <!-- プレイ画面 -->
